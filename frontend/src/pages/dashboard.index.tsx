@@ -1,55 +1,77 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, TrendingDown, TrendingUp, Mic } from "lucide-react";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { useAuth } from "@/contexts/AuthContext";
+import { ArrowUpRight, CheckCircle2, Clock, Mic, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
 
 const kpis = [
-  { l: "Meetings this week", v: "12", d: "+3 vs. last week", up: true },
-  { l: "Time in meetings", v: "8h 42m", d: "-1h 12m", up: false },
+  { l: "Meetings this week", v: "12", d: "+3 vs last week", up: true },
+  { l: "Time in meetings", v: "8h 42m", d: "1h 12m less", up: false },
   { l: "Decisions made", v: "47", d: "+11", up: true },
-  { l: "Unproductive", v: "9%", d: "-4pp", up: false },
+  { l: "Without a decision", v: "9%", d: "4pp less", up: false },
+];
+
+const upcoming = [
+  { t: "Product sync", w: "Today, 3:00 pm", who: "5 people", to: "/dashboard/lista_reunioes" },
+  { t: "1:1 with Bruno", w: "Tomorrow, 10:00 am", who: "2 people", to: "/dashboard/lista_reunioes" },
+  { t: "Quarterly review", w: "Friday, 2:00 pm", who: "12 people", to: "/dashboard/lista_reunioes" },
+];
+
+const nextActions = [
+  { t: "Map ERP endpoints", who: "Marina", due: "Friday" },
+  { t: "Dashboard v2 mockups", who: "Bruno", due: "May 20" },
+  { t: "Document incident SOP", who: "Camila", due: "May 18" },
 ];
 
 export function DashboardOverview() {
-  return (
-    <div className="p-8 max-w-7xl mx-auto fade-up">
-      <div className="flex items-end justify-between flex-wrap gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Overview</p>
-          <h1 className="mt-2 font-display text-4xl tracking-tight font-semibold">
-            Good morning, Ana.
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Here's what happened while you were focused.
-          </p>
-        </div>
-        <Button asChild size="lg">
-          <Link to="/dashboard/inicio_reuniao">
-            <Mic className="h-4 w-4" />
-            Start meeting
-          </Link>
-        </Button>
-      </div>
+  const { user } = useAuth();
+  const first = user?.first_name || user?.name?.split(" ")[0] || "there";
 
-      <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border rounded-2xl border hairline overflow-hidden">
-        {kpis.map((k) => (
-          <div key={k.l} className="surface-strong p-6">
-            <p className="text-xs text-muted-foreground">{k.l}</p>
-            <div className="mt-3 font-display text-3xl tracking-tight font-semibold">{k.v}</div>
-            <div
-              className={`mt-2 flex items-center gap-1 text-xs ${k.up ? "text-foreground" : "text-muted-foreground"}`}
-            >
-              {k.up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}{" "}
-              {k.d}
+  return (
+    <div className="fade-up space-y-8">
+      <PageHeader
+        eyebrow="Overview"
+        title={`Good morning, ${first}.`}
+        description="Decisions, follow-ups and the meetings still ahead of you."
+        actions={
+          <>
+            <Button variant="outline" asChild>
+              <Link to="/dashboard/insights_ia">
+                <Sparkles className="h-4 w-4" />
+                Insights
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/dashboard/inicio_reuniao">
+                <Mic className="h-4 w-4" />
+                Start meeting
+              </Link>
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {kpis.map((kpi) => (
+          <div key={kpi.l} className="saas-card p-5">
+            <p className="text-xs text-muted-foreground">{kpi.l}</p>
+            <div className="mt-2 font-display text-3xl font-semibold tracking-tight">{kpi.v}</div>
+            <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+              {kpi.up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+              {kpi.d}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-8 grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 border hairline rounded-2xl surface p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="font-medium">Time by topic · last 30 days</h2>
-            <span className="text-xs text-muted-foreground font-mono">42h total</span>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="saas-card p-6 lg:col-span-2">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-medium">Time by topic</h2>
+              <p className="text-xs text-muted-foreground">Last 30 days</p>
+            </div>
+            <span className="font-mono text-xs text-muted-foreground">42h total</span>
           </div>
           <div className="space-y-4">
             {[
@@ -59,47 +81,74 @@ export function DashboardOverview() {
               { t: "Hiring", h: 6, p: 34 },
               { t: "Product roadmap", h: 4, p: 24 },
               { t: "Other", h: 2, p: 12 },
-            ].map((r) => (
-              <div key={r.t}>
-                <div className="flex justify-between text-sm mb-1.5">
-                  <span>{r.t}</span>
-                  <span className="text-muted-foreground font-mono">{r.h}h</span>
+            ].map((row) => (
+              <div key={row.t}>
+                <div className="mb-1.5 flex justify-between text-sm">
+                  <span>{row.t}</span>
+                  <span className="font-mono text-muted-foreground">{row.h}h</span>
                 </div>
-                <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-foreground rounded-full transition-all"
-                    style={{ width: `${r.p}%` }}
-                  />
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-foreground" style={{ width: `${row.p}%` }} />
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="border hairline rounded-2xl surface p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="font-medium">Upcoming meetings</h2>
-            <Link
-              to="/dashboard/lista_reunioes"
-              className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-            >
-              View all <ArrowUpRight className="h-3 w-3" />
-            </Link>
+        <div className="space-y-4">
+          <div className="saas-card p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-medium">Up next</h2>
+              <Link
+                to="/dashboard/lista_reunioes"
+                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+              >
+                All meetings <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <div className="space-y-3">
+              {upcoming.map((meeting) => (
+                <Link
+                  key={meeting.t}
+                  to={meeting.to}
+                  className="block rounded-lg border hairline px-3 py-2.5 transition-colors hover:bg-muted/60"
+                >
+                  <div className="text-sm font-medium">{meeting.t}</div>
+                  <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {meeting.w}
+                    </span>
+                    <span>{meeting.who}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
-          <div className="space-y-4">
-            {[
-              { t: "Product sync", w: "Today, 3pm", who: "5 people" },
-              { t: "1:1 with Bruno", w: "Tomorrow, 10am", who: "2 people" },
-              { t: "Quarterly review", w: "Fri, 2pm", who: "12 people" },
-            ].map((m) => (
-              <div key={m.t} className="border-t hairline pt-4 first:border-t-0 first:pt-0">
-                <div className="text-sm font-medium">{m.t}</div>
-                <div className="text-xs text-muted-foreground mt-1 flex justify-between">
-                  <span>{m.w}</span>
-                  <span>{m.who}</span>
-                </div>
-              </div>
-            ))}
+
+          <div className="saas-card p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-medium">Open actions</h2>
+              <Link
+                to="/dashboard/tarefas"
+                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+              >
+                Board <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <ul className="space-y-3">
+              {nextActions.map((action) => (
+                <li key={action.t} className="flex items-start gap-2 text-sm">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  <div className="min-w-0">
+                    <div>{action.t}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {action.who} · {action.due}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

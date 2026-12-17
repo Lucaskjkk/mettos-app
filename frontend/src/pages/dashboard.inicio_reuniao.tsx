@@ -1,111 +1,201 @@
-import { useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PageHeader } from "@/components/dashboard/PageHeader";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { Mic, Calendar, Sparkles, FileText, Radio } from "lucide-react";
+import { Calendar, FileText, Mic, Radio, Sparkles, Square } from "lucide-react";
+
+const modes = [
+  { i: Radio, t: "Start recording", d: "Starts immediately. Best for a room." },
+  { i: Calendar, t: "Schedule meeting", d: "Pick a time and keep the context." },
+  { i: Mic, t: "Live transcription", d: "Text appears as people talk." },
+  { i: Sparkles, t: "Topic detection", d: "Tags the conversation as it moves." },
+  { i: FileText, t: "Live insights", d: "Decisions and tasks while you are still in the room." },
+];
 
 export function StartMeetingPage() {
-  const [open, setOpen] = useState(true);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [mode, setMode] = useState<string | null>(null);
+  const [seconds, setSeconds] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [scheduled, setScheduled] = useState<{ title: string; when: string } | null>(null);
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => setSeconds((value) => value + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  function begin(nextMode: string) {
+    setMode(nextMode);
+    setPickerOpen(false);
+    setSeconds(0);
+    setRunning(true);
+    toast.success(`${nextMode} is live`);
+  }
+
+  function stop() {
+    setRunning(false);
+    toast("Meeting paused", { description: "The notes stay on this page until you leave." });
+  }
+
+  function schedule(event: FormEvent) {
+    event.preventDefault();
+    if (!title.trim() || !date || !time) {
+      toast.error("Add a title, date and time.");
+      return;
+    }
+    setScheduled({ title: title.trim(), when: `${date} · ${time}` });
+    toast.success("Meeting scheduled", { description: `${title.trim()} · ${date} ${time}` });
+  }
+
+  const clock = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
   return (
-    <div className="p-8 max-w-5xl mx-auto fade-up">
-      <p className="text-xs uppercase tracking-widest text-muted-foreground">Action</p>
-      <h1 className="mt-2 font-display text-4xl tracking-tight font-semibold">Start a meeting</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Place the device on the table. The AI handles the rest.
-      </p>
+    <div className="fade-up space-y-8">
+      <PageHeader
+        eyebrow="Capture"
+        title="Start a meeting"
+        description="Record now or put it on the calendar. The notes stay attached to the workspace."
+      />
 
-      <div className="mt-12 grid md:grid-cols-2 gap-6">
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <button className="group text-left rounded-2xl border hairline bg-foreground text-background p-10 hover-lift relative overflow-hidden cursor-pointer">
-              <span
-                className="pointer-events-none absolute -top-16 -left-16 h-40 w-40 rounded-full bg-white/20 blur-3xl"
-                aria-hidden
-              />
-              <span
-                className="pointer-events-none absolute -bottom-20 -right-16 h-44 w-44 rounded-full bg-white/15 blur-3xl"
-                aria-hidden
-              />
-              <Mic className="relative h-7 w-7" strokeWidth={1.5} />
-              <h3 className="relative mt-8 font-display text-3xl tracking-tight font-semibold">
-                Start now
-              </h3>
-              <p className="relative mt-3 text-sm opacity-70">
-                Starts recording, transcription and topic detection in real time.
-              </p>
-              <span className="relative mt-8 inline-flex items-center gap-2 text-sm">Start →</span>
-            </button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg">
-            <DialogHeader>
-              <DialogTitle className="font-display text-2xl">New meeting</DialogTitle>
-              <DialogDescription>Select the mode. You can change it later.</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-3 mt-2">
-              {[
-                { i: Radio, t: "Start recording", d: "Starts immediately; ideal for in-person." },
-                { i: Calendar, t: "Schedule meeting", d: "Schedules and sends invite with link." },
-                {
-                  i: Mic,
-                  t: "Real-time transcription",
-                  d: "See text appear as the conversation unfolds.",
-                },
-                { i: Sparkles, t: "AI detecting topics", d: "Automatic tags by topic." },
-                {
-                  i: FileText,
-                  t: "Live insight generation",
-                  d: "Decisions and tasks generated in real time.",
-                },
-              ].map((o) => (
-                <button
-                  key={o.t}
-                  className="w-full text-left flex items-start gap-4 p-4 rounded-lg border hairline hover:bg-muted transition-colors"
-                >
-                  <o.i className="h-5 w-5 mt-0.5" />
-                  <div>
-                    <div className="text-sm font-medium">{o.t}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{o.d}</div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        <div className="rounded-2xl border hairline surface p-10 hover-lift">
-          <Calendar className="h-7 w-7" strokeWidth={1.5} />
-          <h3 className="mt-8 font-display text-3xl tracking-tight font-semibold">Schedule</h3>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Schedule with participants and context.
-          </p>
-          <div className="mt-8 space-y-3">
+      {mode && (
+        <div className="saas-card overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-foreground px-6 py-5 text-background">
             <div>
-              <Label className="text-xs">Title</Label>
-              <Input placeholder="E.g.: Product sync" className="mt-1.5" />
+              <p className="text-[11px] uppercase tracking-widest text-background/70">{mode}</p>
+              <p className="mt-1 font-display text-3xl font-semibold tracking-tight">{clock}</p>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={running ? stop : () => setRunning(true)}
+            >
+              {running ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              {running ? "Pause" : "Resume"}
+            </Button>
+          </div>
+          <div className="grid gap-4 p-6 md:grid-cols-2">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground">Live notes</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Listening for decisions, owners and deadlines. They will land on Tasks when you stop.
+              </p>
+            </div>
+            <ul className="space-y-2 text-sm">
+              <li className="rounded-lg border hairline px-3 py-2">Topic: product priorities</li>
+              <li className="rounded-lg border hairline px-3 py-2">Owner mentioned: Marina</li>
+              <li className="rounded-lg border hairline px-3 py-2">Open question: ERP timeline</li>
+            </ul>
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="relative overflow-hidden rounded-2xl bg-foreground p-8 text-left text-background hover-lift"
+        >
+          <Mic className="h-6 w-6" strokeWidth={1.5} />
+          <h3 className="mt-8 font-display text-3xl font-semibold tracking-tight">Start now</h3>
+          <p className="mt-3 max-w-sm text-sm text-background/70">
+            Choose how Minuta should listen. You can pause without losing the session.
+          </p>
+          <span className="mt-8 inline-flex text-sm">Choose a mode</span>
+        </button>
+
+        <form onSubmit={schedule} className="saas-card p-8">
+          <Calendar className="h-6 w-6" strokeWidth={1.5} />
+          <h3 className="mt-8 font-display text-3xl font-semibold tracking-tight">Schedule</h3>
+          <p className="mt-3 text-sm text-muted-foreground">
+            A title and a time are enough to hold the slot.
+          </p>
+          <div className="mt-6 space-y-3">
+            <div>
+              <Label htmlFor="title" className="text-xs">
+                Title
+              </Label>
+              <Input
+                id="title"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="Product sync"
+                className="mt-1.5"
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">Date</Label>
-                <Input type="date" className="mt-1.5" />
+                <Label htmlFor="date" className="text-xs">
+                  Date
+                </Label>
+                <Input
+                  id="date"
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  className="mt-1.5"
+                />
               </div>
               <div>
-                <Label className="text-xs">Time</Label>
-                <Input type="time" className="mt-1.5" />
+                <Label htmlFor="time" className="text-xs">
+                  Time
+                </Label>
+                <Input
+                  id="time"
+                  type="time"
+                  value={time}
+                  onChange={(event) => setTime(event.target.value)}
+                  className="mt-1.5"
+                />
               </div>
             </div>
-            <Button className="w-full mt-2">Schedule</Button>
+            <Button type="submit" className="mt-2 w-full">
+              Schedule
+            </Button>
+            {scheduled && (
+              <p className="text-xs text-muted-foreground">
+                Saved: {scheduled.title} · {scheduled.when}
+              </p>
+            )}
           </div>
-        </div>
+        </form>
       </div>
+
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">How should this meeting run?</DialogTitle>
+            <DialogDescription>Pick one. You can pause it from the session bar.</DialogDescription>
+          </DialogHeader>
+          <div className="mt-2 space-y-2">
+            {modes.map((option) => (
+              <button
+                key={option.t}
+                type="button"
+                onClick={() => begin(option.t)}
+                className="flex w-full items-start gap-4 rounded-lg border hairline p-4 text-left transition-colors hover:bg-muted"
+              >
+                <option.i className="mt-0.5 h-5 w-5" />
+                <div>
+                  <div className="text-sm font-medium">{option.t}</div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{option.d}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

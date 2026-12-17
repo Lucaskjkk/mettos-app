@@ -11,8 +11,10 @@ export function DashboardLayout() {
       <AppSidebar />
       <SidebarInset className="relative z-10 bg-transparent">
         <DashboardHeader />
-        <main className="flex-1 relative">
-          <Outlet />
+        <main className="relative flex-1">
+          <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+            <Outlet />
+          </div>
         </main>
       </SidebarInset>
     </SidebarProvider>

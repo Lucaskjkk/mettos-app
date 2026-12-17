@@ -15,6 +15,7 @@ import { TeamPage } from "@/pages/dashboard.equipe";
 import { BillingPage } from "@/pages/dashboard.billing";
 import { ApiPage } from "@/pages/dashboard.api";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
 
 export default function App() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </BrowserRouter>
+        <Toaster position="bottom-right" />
       </TooltipProvider>
     </AuthProvider>
   );
