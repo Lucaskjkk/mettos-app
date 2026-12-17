@@ -1,5 +1,5 @@
 ﻿import { useMemo, useState } from "react";
-import { AlertTriangle, Lightbulb, Repeat, Search, Sparkles, TrendingDown } from "lucide-react";
+import { AlertTriangle, Lightbulb, Repeat, Search, TrendingDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 
@@ -41,10 +41,7 @@ export function InsightsPage() {
         title="AI Insights"
         description="Patterns across the meetings already in this workspace."
         actions={
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1 text-xs text-background">
-            <Sparkles className="h-3 w-3" />
-            4 signals
-          </span>
+          <span className="text-xs text-muted-foreground">{visible.length} signals</span>
         }
       />
 

@@ -64,19 +64,15 @@ export function FlowchartsPage() {
                 onClick={() => setActive(flow.t)}
                 className={`saas-card p-4 text-left ${on ? "ring-2 ring-foreground" : ""}`}
               >
-                <div className="grid aspect-[5/3] place-items-center rounded-lg border hairline bg-background/70 text-muted-foreground">
-                  <FlowSketch />
-                </div>
-                <div className="mt-4 flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-sm font-medium">{flow.t}</div>
-                    <div className="mt-1 text-xs text-muted-foreground">{flow.date}</div>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="text-sm font-medium">{flow.t}</div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                     <GitBranch className="h-3 w-3" />
                     {flow.type}
                   </span>
                 </div>
+                <p className="mt-2 text-xs text-muted-foreground">{flow.date}</p>
+                <p className="mt-3 truncate text-xs text-muted-foreground">{flow.steps.join(" → ")}</p>
               </button>
             );
           })}
@@ -99,17 +95,5 @@ export function FlowchartsPage() {
         </aside>
       </div>
     </div>
-  );
-}
-
-function FlowSketch() {
-  return (
-    <svg viewBox="0 0 200 120" className="h-16 w-auto" fill="none" stroke="currentColor" strokeWidth="1.2">
-      <circle cx="24" cy="60" r="8" />
-      <rect x="52" y="46" width="46" height="28" rx="4" />
-      <path d="M122 36 l16 -14 l16 14 l-16 14 z" />
-      <rect x="156" y="46" width="28" height="28" rx="14" />
-      <path d="M32 60 H52 M98 60 H122 M154 60 H156" />
-    </svg>
   );
 }
