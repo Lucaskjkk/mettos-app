@@ -54,7 +54,7 @@ export function ApiPage() {
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl bg-foreground p-6 text-background ink">
+      <div className="rounded-2xl bg-foreground p-6 text-background">
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs uppercase tracking-widest text-background/70">Example · cURL</p>
           <Button variant="secondary" size="sm" onClick={() => copy(example, "Example")}>

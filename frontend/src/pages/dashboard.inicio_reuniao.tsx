@@ -72,15 +72,12 @@ export function StartMeetingPage() {
 
       {mode && (
         <div className="saas-card overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-foreground px-6 py-5 text-background">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b hairline px-5 py-4">
             <div>
-              <p className="text-[11px] uppercase tracking-widest text-background/70">{mode}</p>
-              <p className="mt-1 font-display text-3xl font-semibold tracking-tight">{clock}</p>
+              <p className="text-xs text-muted-foreground">{mode}</p>
+              <p className="mt-0.5 font-mono text-2xl font-medium tabular-nums">{clock}</p>
             </div>
-            <Button
-              variant="secondary"
-              onClick={running ? stop : () => setRunning(true)}
-            >
+            <Button variant="outline" onClick={running ? stop : () => setRunning(true)}>
               {running ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
               {running ? "Pause" : "Resume"}
             </Button>
@@ -102,25 +99,25 @@ export function StartMeetingPage() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
-          className="relative overflow-hidden rounded-2xl bg-foreground p-8 text-left text-background hover-lift"
-        >
-          <Mic className="h-6 w-6" strokeWidth={1.5} />
-          <h3 className="mt-8 font-display text-3xl font-semibold tracking-tight">Start now</h3>
-          <p className="mt-3 max-w-sm text-sm text-background/70">
+        <div className="saas-card flex flex-col p-5">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Mic className="h-4 w-4" />
+            Start now
+          </div>
+          <p className="mt-2 flex-1 text-sm text-muted-foreground">
             Choose how Minuta should listen. You can pause without losing the session.
           </p>
-          <span className="mt-8 inline-flex text-sm">Choose a mode</span>
-        </button>
+          <Button type="button" className="mt-5 w-fit" onClick={() => setPickerOpen(true)}>
+            Choose a mode
+          </Button>
+        </div>
 
-        <form onSubmit={schedule} className="saas-card p-8">
-          <Calendar className="h-6 w-6" strokeWidth={1.5} />
-          <h3 className="mt-8 font-display text-3xl font-semibold tracking-tight">Schedule</h3>
-          <p className="mt-3 text-sm text-muted-foreground">
-            A title and a time are enough to hold the slot.
-          </p>
+        <form onSubmit={schedule} className="saas-card p-5">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Calendar className="h-4 w-4" />
+            Schedule
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">A title and a time are enough to hold the slot.</p>
           <div className="mt-6 space-y-3">
             <div>
               <Label htmlFor="title" className="text-xs">
