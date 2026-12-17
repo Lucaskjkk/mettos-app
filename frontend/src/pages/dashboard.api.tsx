@@ -1,29 +1,52 @@
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Copy } from "lucide-react";
 
-export function ApiPage() {
-  return (
-    <div className="p-8 max-w-5xl mx-auto fade-up">
-      <p className="text-xs uppercase tracking-widest text-muted-foreground">Platform</p>
-      <h1 className="mt-2 font-display text-4xl tracking-tight font-semibold">API & Developers</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Integrate Minuta with your own systems.</p>
+const keys = [
+  { n: "Production", k: "mn_live_4f91c2e8b7a65f31" },
+  { n: "Staging", k: "mn_test_19ab44d0c77ea09c" },
+];
 
-      <div className="mt-10 border hairline rounded-2xl surface p-8">
-        <h2 className="font-medium">API Keys</h2>
+const example = `curl https://api.minuta.app/v1/meetings \\
+  -H "Authorization: Bearer mn_live_•••" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "title": "Product sync",
+    "participants": ["ana@minuta.app", "bruno@empresa.com"]
+  }'`;
+
+export function ApiPage() {
+  async function copy(value: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(`${label} copied`);
+    } catch {
+      toast.error("Clipboard is not available in this browser.");
+    }
+  }
+
+  return (
+    <div className="fade-up space-y-6">
+      <PageHeader
+        eyebrow="Platform"
+        title="API"
+        description="Use a key from this workspace. Copy puts the full value on the clipboard."
+      />
+
+      <div className="saas-card p-6">
+        <h2 className="font-medium">Keys</h2>
         <div className="mt-4 space-y-3">
-          {[
-            { n: "Production", k: "mn_live_••••••••••••5f31" },
-            { n: "Staging", k: "mn_test_••••••••••••a09c" },
-          ].map((k) => (
+          {keys.map((key) => (
             <div
-              key={k.n}
-              className="border hairline rounded-lg surface-strong p-4 flex items-center justify-between"
+              key={key.n}
+              className="flex items-center justify-between gap-3 rounded-lg border hairline bg-background/70 p-4"
             >
-              <div>
-                <div className="text-xs uppercase tracking-widest text-muted-foreground">{k.n}</div>
-                <div className="font-mono text-sm mt-1">{k.k}</div>
+              <div className="min-w-0">
+                <div className="text-[11px] uppercase tracking-widest text-muted-foreground">{key.n}</div>
+                <div className="mt-1 truncate font-mono text-sm">{mask(key.k)}</div>
               </div>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" aria-label={`Copy ${key.n} key`} onClick={() => copy(key.k, key.n)}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -31,31 +54,33 @@ export function ApiPage() {
         </div>
       </div>
 
-      <div className="mt-8 border hairline rounded-2xl bg-foreground text-background p-8 ink">
-        <p className="text-xs uppercase tracking-widest opacity-70">Example · cURL</p>
-        <pre className="mt-4 font-mono text-xs leading-relaxed overflow-x-auto">
-          {`curl https://api.minuta.app/v1/meetings \\
-  -H "Authorization: Bearer mn_live_•••" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "title": "Sync de produto",
-    "participants": ["ana@x.com", "bruno@x.com"]
-  }'`}
-        </pre>
+      <div className="relative overflow-hidden rounded-2xl bg-foreground p-6 text-background ink">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs uppercase tracking-widest text-background/70">Example · cURL</p>
+          <Button variant="secondary" size="sm" onClick={() => copy(example, "Example")}>
+            <Copy className="h-3.5 w-3.5" />
+            Copy
+          </Button>
+        </div>
+        <pre className="mt-4 overflow-x-auto font-mono text-xs leading-relaxed">{example}</pre>
       </div>
 
-      <div className="mt-8 grid md:grid-cols-3 gap-px bg-border rounded-2xl border hairline overflow-hidden">
+      <div className="grid gap-3 md:grid-cols-3">
         {[
-          { t: "Documentação", d: "Endpoints, schemas e SDKs." },
-          { t: "Webhooks", d: "Receive events in real time." },
-          { t: "OAuth Apps", d: "Build integrations for the marketplace." },
-        ].map((x) => (
-          <div key={x.t} className="surface p-6 hover-lift">
-            <div className="font-medium">{x.t}</div>
-            <p className="text-sm text-muted-foreground mt-2">{x.d}</p>
+          { t: "Docs", d: "Endpoints, schemas and SDKs." },
+          { t: "Webhooks", d: "Receive events as meetings finish." },
+          { t: "OAuth apps", d: "Build an integration other teams can install." },
+        ].map((item) => (
+          <div key={item.t} className="saas-card p-5">
+            <div className="font-medium">{item.t}</div>
+            <p className="mt-2 text-sm text-muted-foreground">{item.d}</p>
           </div>
         ))}
       </div>
     </div>
   );
+}
+
+function mask(value: string) {
+  return `${value.slice(0, 8)}••••••••${value.slice(-4)}`;
 }

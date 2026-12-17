@@ -138,6 +138,17 @@ export function LoginPage() {
             <Button type="submit" className="w-full h-11" disabled={submitting}>
               {submitting ? "Signing in…" : "Sign in"}
             </Button>
+            <button
+              type="button"
+              className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+              onClick={() => {
+                setEmail("ana@minuta.app");
+                setPassword("minuta123");
+                setError(null);
+              }}
+            >
+              Fill the demo account
+            </button>
           </form>
 
           <p className="mt-8 text-sm text-center text-muted-foreground">

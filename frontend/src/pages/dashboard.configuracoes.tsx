@@ -1,60 +1,103 @@
+import { FormEvent, useState } from "react";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function SettingsPage() {
-  return (
-    <div className="p-8 max-w-3xl mx-auto fade-up">
-      <p className="text-xs uppercase tracking-widest text-muted-foreground">Workspace</p>
-      <h1 className="mt-2 font-display text-4xl tracking-tight font-semibold">Settings</h1>
+  const { user } = useAuth();
+  const [name, setName] = useState(user?.name ?? "");
+  const [email, setEmail] = useState(user?.email ?? "");
+  const [workspace, setWorkspace] = useState("Minuta Labs");
+  const [tasks, setTasks] = useState(true);
+  const [flows, setFlows] = useState(true);
+  const [mail, setMail] = useState(false);
 
-      <div className="mt-10 space-y-px bg-border rounded-2xl border hairline overflow-hidden">
-        <Section title="Profile">
-          <div className="grid sm:grid-cols-2 gap-4">
+  function save(event: FormEvent) {
+    event.preventDefault();
+    if (!name.trim() || !email.trim()) {
+      toast.error("Name and email are required.");
+      return;
+    }
+    toast.success("Settings saved", { description: `${workspace} · ${email}` });
+  }
+
+  return (
+    <form onSubmit={save} className="fade-up mx-auto max-w-3xl space-y-6">
+      <PageHeader
+        eyebrow="Workspace"
+        title="Settings"
+        description="Profile, workspace name and what the AI is allowed to do after a meeting."
+      />
+
+      <div className="saas-card divide-y divide-border">
+        <section className="space-y-4 p-6">
+          <h2 className="text-sm font-medium">Profile</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label className="text-xs">Name</Label>
-              <Input className="mt-1.5" defaultValue="Ana Ribeiro" />
+              <Label htmlFor="name" className="text-xs">
+                Name
+              </Label>
+              <Input id="name" className="mt-1.5" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div>
-              <Label className="text-xs">Email</Label>
-              <Input className="mt-1.5" defaultValue="ana@empresa.com" />
+              <Label htmlFor="email" className="text-xs">
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                className="mt-1.5"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
           </div>
-        </Section>
-        <Section title="Workspace">
+        </section>
+        <section className="space-y-4 p-6">
+          <h2 className="text-sm font-medium">Workspace</h2>
           <div>
-            <Label className="text-xs">Workspace name</Label>
-            <Input className="mt-1.5" defaultValue="Minuta Labs" />
+            <Label htmlFor="workspace" className="text-xs">
+              Workspace name
+            </Label>
+            <Input
+              id="workspace"
+              className="mt-1.5"
+              value={workspace}
+              onChange={(e) => setWorkspace(e.target.value)}
+            />
           </div>
-        </Section>
-        <Section title="AI Preferences">
-          <Toggle label="Automatic task detection" defaultChecked />
-          <Toggle label="Flowchart generation after each meeting" defaultChecked />
-          <Toggle label="Summary sent by email" />
-        </Section>
-        <div className="surface p-6 flex justify-end">
-          <Button>Save changes</Button>
+        </section>
+        <section className="space-y-4 p-6">
+          <h2 className="text-sm font-medium">AI preferences</h2>
+          <Toggle label="Detect tasks automatically" checked={tasks} onCheckedChange={setTasks} />
+          <Toggle label="Build a flowchart after each meeting" checked={flows} onCheckedChange={setFlows} />
+          <Toggle label="Email the summary" checked={mail} onCheckedChange={setMail} />
+        </section>
+        <div className="flex justify-end p-6">
+          <Button type="submit">Save changes</Button>
         </div>
       </div>
-    </div>
+    </form>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Toggle({
+  label,
+  checked,
+  onCheckedChange,
+}: {
+  label: string;
+  checked: boolean;
+  onCheckedChange: (value: boolean) => void;
+}) {
   return (
-    <div className="surface p-6">
-      <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-4">{title}</h2>
-      <div className="space-y-4">{children}</div>
-    </div>
-  );
-}
-
-function Toggle({ label, defaultChecked }: { label: string; defaultChecked?: boolean }) {
-  return (
-    <div className="flex items-center justify-between py-1">
+    <div className="flex items-center justify-between gap-4 py-1">
       <span className="text-sm">{label}</span>
-      <Switch defaultChecked={defaultChecked} />
+      <Switch checked={checked} onCheckedChange={onCheckedChange} />
     </div>
   );
 }

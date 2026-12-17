@@ -1,5 +1,7 @@
-﻿import { Sparkles, AlertTriangle, Repeat, TrendingDown, Lightbulb, Search } from "lucide-react";
+﻿import { useMemo, useState } from "react";
+import { AlertTriangle, Lightbulb, Repeat, Search, Sparkles, TrendingDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/dashboard/PageHeader";
 
 const cards = [
   {
@@ -14,49 +16,65 @@ const cards = [
   },
   {
     i: TrendingDown,
-    t: "Unproductive meetings",
-    d: "9% of meetings ended without a decision. Suggestion: apply an agenda template.",
+    t: "Meetings without a decision",
+    d: "9% of meetings ended without a decision. An agenda template would help.",
   },
   {
     i: Lightbulb,
     t: "Suggestion",
-    d: "Marina and Bruno discuss similar topics separately — propose a weekly sync.",
+    d: "Marina and Bruno discuss similar topics separately. A weekly sync would collapse both.",
   },
 ];
 
 export function InsightsPage() {
-  return (
-    <div className="p-8 max-w-7xl mx-auto fade-up">
-      <p className="text-xs uppercase tracking-widest text-muted-foreground inline-flex items-center gap-2">
-        <Sparkles className="h-3 w-3" /> Intelligence
-      </p>
-      <h1 className="mt-2 font-display text-4xl tracking-tight font-semibold">AI Insights</h1>
-      <p className="mt-2 text-sm text-muted-foreground max-w-xl">
-        Patterns, bottlenecks and recommendations detected across all your meetings.
-      </p>
+  const [query, setQuery] = useState("");
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return cards;
+    return cards.filter((card) => `${card.t} ${card.d}`.toLowerCase().includes(q));
+  }, [query]);
 
-      <div className="mt-10 border hairline rounded-2xl surface p-6">
-        <p className="text-xs uppercase tracking-widest text-muted-foreground mb-3">
-          Semantic search
-        </p>
+  return (
+    <div className="fade-up space-y-6">
+      <PageHeader
+        eyebrow="Intelligence"
+        title="AI Insights"
+        description="Patterns across the meetings already in this workspace."
+        actions={
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1 text-xs text-background">
+            <Sparkles className="h-3 w-3" />
+            4 signals
+          </span>
+        }
+      />
+
+      <div className="saas-card p-4">
         <div className="relative">
-          <Search className="h-4 w-4 absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder='E.g.: "Show meetings that discussed ERP integration"'
-            className="pl-11 h-12 text-base"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder='Try "ERP" or "decision"'
+            className="h-11 border-transparent bg-muted/50 pl-10"
           />
         </div>
       </div>
 
-      <div className="mt-8 grid md:grid-cols-2 gap-px bg-border rounded-2xl border hairline overflow-hidden">
-        {cards.map((c) => (
-          <div key={c.t} className="surface-strong p-8 hover-lift">
-            <c.i className="h-5 w-5" strokeWidth={1.5} />
-            <h3 className="mt-6 font-medium">{c.t}</h3>
-            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{c.d}</p>
-          </div>
-        ))}
-      </div>
+      {visible.length === 0 ? (
+        <div className="saas-card px-6 py-12 text-center text-sm text-muted-foreground">
+          No insight matches that search.
+        </div>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {visible.map((card) => (
+            <article key={card.t} className="saas-card p-6">
+              <card.i className="h-5 w-5" strokeWidth={1.5} />
+              <h3 className="mt-4 font-medium">{card.t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{card.d}</p>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
