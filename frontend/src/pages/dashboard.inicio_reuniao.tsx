@@ -1,123 +1,126 @@
-import { useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Mic, Square } from "lucide-react";
-
-const meetingTitle = "Product sync";
-
-const points = [
-  {
-    label: "Priority",
-    text: "Q2 planning stays the focus. The room does not want a longer agenda.",
-  },
-  {
-    label: "Owner",
-    text: "Marina maps the ERP endpoints by Friday.",
-  },
-  {
-    label: "Scope",
-    text: "Dashboard v2 drops the extra reporting view.",
-  },
-  {
-    label: "Risk",
-    text: "The partner API blocks the cutover if the sandbox slips.",
-  },
-];
-
-const summaries = [
-  "Listening. No decision yet.",
-  "The meeting is about Q2 planning. The group wants a shorter list of topics.",
-  "Marina owns the ERP map. The priority for the room is set.",
-  "Dashboard v2 drops the extra report. Three points are in place.",
-  "Four points are settled: priority, owner, scope, and the partner API risk.",
-];
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { Calendar, Mic } from "lucide-react";
 
 export function StartMeetingPage() {
-  const [seconds, setSeconds] = useState(0);
-  const [running, setRunning] = useState(true);
-  const [revealed, setRevealed] = useState(0);
+  const navigate = useNavigate();
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [scheduled, setScheduled] = useState<{ title: string; when: string } | null>(null);
 
-  useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(() => setSeconds((value) => value + 1), 1000);
-    return () => window.clearInterval(id);
-  }, [running]);
+  function startNow() {
+    navigate("/dashboard/inicio_reuniao/ao-vivo", {
+      state: { title: title.trim() || "Live meeting" },
+    });
+  }
 
-  useEffect(() => {
-    if (!running || revealed >= points.length) return;
-    const id = window.setTimeout(() => setRevealed((value) => value + 1), 1800);
-    return () => window.clearTimeout(id);
-  }, [running, revealed]);
-
-  const clock = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-  const summary = summaries[Math.min(revealed, summaries.length - 1)] ?? summaries[0];
+  function schedule(event: FormEvent) {
+    event.preventDefault();
+    if (!title.trim() || !date || !time) {
+      toast.error("Add a title, date and time.");
+      return;
+    }
+    setScheduled({ title: title.trim(), when: `${date} · ${time}` });
+    toast.success("Meeting scheduled", { description: `${title.trim()} · ${date} ${time}` });
+  }
 
   return (
-    <div className="fade-up space-y-5">
-      <div className="saas-card flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-        <div className="flex items-center gap-3">
-          <span
-            className={`grid h-9 w-9 place-items-center rounded-full bg-foreground text-background ${running ? "blink" : "opacity-60"}`}
-          >
+    <div className="fade-up space-y-6">
+      <PageHeader
+        eyebrow="Meetings"
+        title="Start a meeting"
+        description="Schedule it for later, or start one now. Nothing records until you start it."
+      />
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="saas-card flex flex-col p-5">
+          <div className="flex items-center gap-2 text-sm font-medium">
             <Mic className="h-4 w-4" />
-          </span>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-semibold tracking-tight">{meetingTitle}</h1>
-              <span className="text-xs text-muted-foreground">{running ? "Recording" : "Paused"}</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Ana Ribeiro · 5 people · in the room</p>
+            Start now
           </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <p className="font-mono text-2xl font-medium tabular-nums">{clock}</p>
-          <Button variant="outline" onClick={() => setRunning((value) => !value)}>
-            {running ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-            {running ? "Pause" : "Resume"}
+          <p className="mt-2 flex-1 text-sm text-muted-foreground">
+            Opens the recording. Notes and the summary fill in as the meeting is understood.
+          </p>
+          <div className="mt-5">
+            <Label htmlFor="live-title" className="text-xs">
+              Title
+            </Label>
+            <Input
+              id="live-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Product sync"
+              className="mt-1.5"
+            />
+          </div>
+          <Button type="button" className="mt-4 w-fit" onClick={startNow}>
+            Start meeting
           </Button>
         </div>
-      </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_0.7fr]">
-        <section className="saas-card p-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-sm font-medium">Good points</h2>
-            <p className="text-xs text-muted-foreground">
-              {revealed === 0 ? "Waiting for the first point" : `${revealed} of ${points.length}`}
-            </p>
+        <form onSubmit={schedule} className="saas-card p-5">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Calendar className="h-4 w-4" />
+            Schedule
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {points.map((point, index) => {
-              const ready = index < revealed;
-              return (
-                <article
-                  key={point.label}
-                  className={`min-h-36 rounded-lg border p-4 ${
-                    ready
-                      ? "border-transparent bg-[oklch(0.96_0.03_95)] text-foreground shadow-sm"
-                      : "border-dashed border-border bg-muted/30 text-muted-foreground"
-                  }`}
-                >
-                  <p className="text-[11px] font-medium uppercase tracking-wide">{point.label}</p>
-                  <p className={`mt-3 text-sm leading-relaxed ${ready ? "" : "opacity-70"}`}>
-                    {ready ? point.text : "Listening…"}
-                  </p>
-                </article>
-              );
-            })}
+          <p className="mt-2 text-sm text-muted-foreground">
+            A planned meeting stays on the calendar. It does not start recording.
+          </p>
+          <div className="mt-5 space-y-3">
+            <div>
+              <Label htmlFor="title" className="text-xs">
+                Title
+              </Label>
+              <Input
+                id="title"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="Product sync"
+                className="mt-1.5"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="date" className="text-xs">
+                  Date
+                </Label>
+                <Input
+                  id="date"
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  className="mt-1.5"
+                />
+              </div>
+              <div>
+                <Label htmlFor="time" className="text-xs">
+                  Time
+                </Label>
+                <Input
+                  id="time"
+                  type="time"
+                  value={time}
+                  onChange={(event) => setTime(event.target.value)}
+                  className="mt-1.5"
+                />
+              </div>
+            </div>
+            <Button type="submit" variant="outline" className="w-full">
+              Schedule
+            </Button>
+            {scheduled && (
+              <p className="text-xs text-muted-foreground">
+                Saved: {scheduled.title} · {scheduled.when}
+              </p>
+            )}
           </div>
-        </section>
-
-        <aside className="saas-card h-fit p-5 lg:sticky lg:top-20">
-          <h2 className="text-sm font-medium">Summary</h2>
-          <p className="mt-3 text-sm leading-relaxed">{summary}</p>
-          <ul className="mt-5 space-y-2">
-            {points.slice(0, revealed).map((point) => (
-              <li key={point.label} className="border-t hairline pt-2 text-xs text-muted-foreground first:border-t-0 first:pt-0">
-                <span className="font-medium text-foreground">{point.label}.</span> {point.text}
-              </li>
-            ))}
-          </ul>
-        </aside>
+        </form>
       </div>
     </div>
   );
