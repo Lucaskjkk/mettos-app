@@ -5,6 +5,7 @@ import { LoginPage } from "@/pages/login";
 import { DashboardLayout } from "@/pages/dashboard";
 import { DashboardOverview } from "@/pages/dashboard.index";
 import { StartMeetingPage } from "@/pages/dashboard.inicio_reuniao";
+import { RecordingPage } from "@/pages/dashboard.gravacao";
 import { MeetingsListPage } from "@/pages/dashboard.lista_reunioes";
 import { FlowchartsPage } from "@/pages/dashboard.fluxogramas";
 import { TasksPage } from "@/pages/dashboard.tarefas";
@@ -29,6 +30,7 @@ export default function App() {
               <Route path="/dashboard" element={<DashboardLayout />}>
                 <Route index element={<DashboardOverview />} />
                 <Route path="inicio_reuniao" element={<StartMeetingPage />} />
+                <Route path="inicio_reuniao/ao-vivo" element={<RecordingPage />} />
                 <Route path="lista_reunioes" element={<MeetingsListPage />} />
                 <Route path="fluxogramas" element={<FlowchartsPage />} />
                 <Route path="tarefas" element={<TasksPage />} />
